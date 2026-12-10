@@ -5,6 +5,74 @@ import { motion } from "framer-motion";
 import { Sparkles, Snowflake } from "lucide-react";
 import { getActiveHolidayPhase, getCelebrationYear, HolidayPhase } from "@/lib/seasonal";
 
+export function SantaCapLogoOverlay() {
+  const [phase, setPhase] = useState<HolidayPhase>(null);
+
+  useEffect(() => {
+    const sync = () => setPhase(getActiveHolidayPhase(new Date()));
+    sync();
+    const timer = window.setInterval(sync, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  if (!phase) return null;
+
+  return (
+    <motion.span
+      initial={{ opacity: 0, scale: 0.5, y: -6, rotate: -25 }}
+      animate={{ opacity: 1, scale: 1, y: 0, rotate: -14 }}
+      transition={{ type: "spring", stiffness: 320, damping: 18 }}
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-2.5 -left-2.5 z-20 origin-bottom-right"
+    >
+      <span className="inline-block transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+        <svg
+          width="26"
+          height="22"
+          viewBox="0 0 36 30"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="drop-shadow-sm"
+        >
+          <defs>
+            <linearGradient id="srkSantaRed" x1="6" y1="4" x2="28" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#EF4444" />
+              <stop offset="60%" stopColor="#DC2626" />
+              <stop offset="100%" stopColor="#991B1B" />
+            </linearGradient>
+          </defs>
+          {/* Hat Crown + Drooping Tip */}
+          <path
+            d="M6.5 20.5C8 11.5 13 4.5 20 4.5C25.5 4.5 29.5 8.5 31 14L27 14.8C25.5 11.8 23.5 10.8 21.5 11.2C23.5 14 25 17 25.5 20.5H6.5Z"
+            fill="url(#srkSantaRed)"
+          />
+          {/* Subtle highlight fold */}
+          <path
+            d="M11 18.5C12.2 12.2 15.5 7.8 20.5 7"
+            stroke="#FCA5A5"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          {/* White fluffy pom-pom */}
+          <circle cx="30.5" cy="15.2" r="3.4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+          {/* White fluffy brim */}
+          <rect
+            x="4.5"
+            y="19.5"
+            width="23"
+            height="6.2"
+            rx="3.1"
+            fill="#FFFFFF"
+            stroke="#CBD5E1"
+            strokeWidth="1"
+          />
+        </svg>
+      </span>
+    </motion.span>
+  );
+}
+
 export function HolidayNavBadge() {
   const [phase, setPhase] = useState<HolidayPhase>(null);
   const [year, setYear] = useState<number>(2027);
