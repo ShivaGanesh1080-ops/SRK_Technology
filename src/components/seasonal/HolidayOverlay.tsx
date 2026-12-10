@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { Sparkles, Snowflake, X, ArrowRight } from "lucide-react";
+import { Sparkles, X, ArrowRight } from "lucide-react";
 import { getActiveHolidayPhase, getCelebrationYear, HolidayPhase } from "@/lib/seasonal";
+import { ChristmasTreeIcon } from "@/components/seasonal/HolidayBadge";
 
 interface Particle {
   x: number;
@@ -150,7 +151,7 @@ export function HolidayOverlay() {
             <div className="container mx-auto px-4 py-2 flex items-center justify-center gap-3 text-xs sm:text-sm font-medium relative">
               <div className="flex items-center gap-2 text-center pr-6">
                 {isChristmas ? (
-                  <Snowflake className="w-4 h-4 text-sky-200 animate-spin shrink-0" style={{ animationDuration: "8s" }} />
+                  <ChristmasTreeIcon className="w-4 h-5 shrink-0" />
                 ) : (
                   <Sparkles className="w-4 h-4 text-amber-300 animate-pulse shrink-0" />
                 )}

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/actions/auth";
 import { prisma } from "@/lib/prisma";
 import { MobileMenu } from "./MobileMenu";
-import { HolidayNavBadge, SantaCapLogoOverlay } from "@/components/seasonal/HolidayBadge";
+import { HolidayLogoTree, HolidayNavBadge, SantaCapLogoOverlay } from "@/components/seasonal/HolidayBadge";
 
 
 export async function Navbar() {
@@ -25,13 +25,14 @@ export async function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center space-x-2.5 group pl-2">
+            <Link href="/" className="flex items-center space-x-2 group pl-2">
               <span className="relative inline-flex items-center leading-none">
                 <SantaCapLogoOverlay />
                 <span className="text-2xl leading-none font-black tracking-tighter bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-indigo-600 group-hover:to-blue-600 transition-all duration-500">
                   SRK
                 </span>
               </span>
+              <HolidayLogoTree />
               <HolidayNavBadge />
             </Link>
           </div>
