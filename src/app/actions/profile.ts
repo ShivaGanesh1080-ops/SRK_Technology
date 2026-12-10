@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 
 export async function completeStudentProfile(formData: FormData) {
@@ -20,6 +21,7 @@ export async function completeStudentProfile(formData: FormData) {
   const department = formData.get('department') as string
   const year = formData.get('year') as string
   const studentId = formData.get('studentId') as string
+  const redirectTo = sanitizeRedirectPath(formData.get('redirectTo') as string | null, '/student')
 
   if (!fullName || !college || !department || !year || !studentId) {
     throw new Error('Please fill in all required fields.');
@@ -51,5 +53,5 @@ export async function completeStudentProfile(formData: FormData) {
   }
 
   revalidatePath('/student')
-  redirect('/student')
+  redirect(redirectTo)
 }

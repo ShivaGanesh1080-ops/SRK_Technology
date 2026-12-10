@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ShieldCheck, Check, Copy, ExternalLink, QrCode, Award, Share2 } from "lucide-react";
+import { ShieldCheck, Check, Copy, ExternalLink, Share2 } from "lucide-react";
+import { ScannableQRCode } from "@/components/ScannableQRCode";
 
 interface PremiumCertificateProps {
   studentName: string;
@@ -24,7 +25,7 @@ export function PremiumCertificate({
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://srktechnology.in";
   const cleanSiteUrl = siteUrl.replace(/^https?:\/\//, "");
-  const verificationUrl = `${siteUrl}/verify/${certificateId.replace(/^SRK-/, "")}`;
+  const verificationUrl = `${siteUrl}/verify/${encodeURIComponent(certificateId)}`;
 
   // LinkedIn Certification link generator
   const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
@@ -242,32 +243,9 @@ export function PremiumCertificate({
             {/* Left Column: QR Code & Verification Registry */}
             <div className="flex flex-col items-start text-left">
               <div className="flex items-center gap-3">
-                {/* SVG QR Code Simulation */}
-                <div className="w-16 h-16 sm:w-18 sm:h-18 p-1.5 bg-white border border-slate-300 rounded shadow-sm flex items-center justify-center shrink-0">
-                  <svg className="w-full h-full text-slate-900" viewBox="0 0 100 100" fill="currentColor">
-                    {/* Corners */}
-                    <rect x="0" y="0" width="30" height="30" rx="3" />
-                    <rect x="5" y="5" width="20" height="20" fill="white" />
-                    <rect x="10" y="10" width="10" height="10" />
-                    
-                    <rect x="70" y="0" width="30" height="30" rx="3" />
-                    <rect x="75" y="5" width="20" height="20" fill="white" />
-                    <rect x="80" y="10" width="10" height="10" />
-                    
-                    <rect x="0" y="70" width="30" height="30" rx="3" />
-                    <rect x="5" y="75" width="20" height="20" fill="white" />
-                    <rect x="10" y="80" width="10" height="10" />
-
-                    {/* Data matrix dots */}
-                    <rect x="40" y="10" width="8" height="8" />
-                    <rect x="52" y="15" width="8" height="8" />
-                    <rect x="40" y="40" width="12" height="12" />
-                    <rect x="60" y="45" width="8" height="8" />
-                    <rect x="45" y="75" width="10" height="8" />
-                    <rect x="75" y="55" width="8" height="12" />
-                    <rect x="60" y="75" width="8" height="8" />
-                    <rect x="85" y="80" width="8" height="8" />
-                  </svg>
+                {/* Real Scannable Verification QR Code */}
+                <div className="w-16 h-16 sm:w-20 sm:h-20 p-1 bg-white border border-slate-300 rounded shadow-sm flex items-center justify-center shrink-0">
+                  <ScannableQRCode value={verificationUrl} />
                 </div>
 
                 <div className="text-[10px] sm:text-[11px] font-mono text-slate-600 space-y-0.5">

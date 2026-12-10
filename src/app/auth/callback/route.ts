@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from "@/lib/prisma"
-
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const rawNext = searchParams.get('next') || searchParams.get('redirectTo')
+  const nextPath = rawNext ? sanitizeRedirectPath(rawNext, '') : ''
   
   if (code) {
     const supabase = await createClient()
@@ -14,12 +16,10 @@ export async function GET(request: Request) {
     if (!error && authData.user) {
       const user = authData.user;
       
-      // Ensure user exists in our Prisma database
       let dbUser = await prisma.user.findUnique({
         where: { supabaseAuthId: user.id }
       })
 
-      // Auto-promote specific emails
       const superAdmins = [
         'shivaganesh1080@gmail.com', 
         'koteshwarraoravipati@gmail.com', 
@@ -42,20 +42,25 @@ export async function GET(request: Request) {
           }
         })
       } else if (dbUser.role !== assignedRole && assignedRole !== 'STUDENT') {
-        // Update existing user if they somehow registered before we added auto-promotion
         dbUser = await prisma.user.update({
           where: { id: dbUser.id },
           data: { role: assignedRole as any }
         })
       }
 
-      // Check if student profile exists
       const profile = await prisma.studentProfile.findUnique({
         where: { userId: dbUser.id }
       })
 
       if (!profile && dbUser.role === 'STUDENT') {
-        return NextResponse.redirect(`${origin}/student/setup`)
+        const setupUrl = nextPath
+          ? `${origin}/student/setup?redirectTo=${encodeURIComponent(nextPath)}`
+          : `${origin}/student/setup`
+        return NextResponse.redirect(setupUrl)
+      }
+
+      if (nextPath) {
+        return NextResponse.redirect(`${origin}${nextPath}`)
       }
 
       if (dbUser.role === 'SUPER_ADMIN' || dbUser.role === 'MINOR_ADMIN') {
@@ -66,6 +71,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // return the user to an error page with instructions
   return NextResponse.redirect(`${origin}/login?error=auth-callback-failed`)
 }

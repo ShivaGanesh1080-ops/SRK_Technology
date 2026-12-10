@@ -6,9 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { completeStudentProfile } from "@/app/actions/profile";
+import { sanitizeRedirectPath } from "@/lib/redirect";
 
+export default async function StudentSetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>;
+}) {
+  const { redirectTo } = await searchParams;
+  const safeRedirectTo = sanitizeRedirectPath(redirectTo, "/student");
 
-export default async function StudentSetupPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -22,7 +29,7 @@ export default async function StudentSetupPage() {
   });
 
   if (dbUser?.studentProfile) {
-    redirect('/student');
+    redirect(safeRedirectTo);
   }
 
   return (
@@ -37,6 +44,7 @@ export default async function StudentSetupPage() {
           </CardDescription>
         </CardHeader>
         <form action={completeStudentProfile}>
+          <input type="hidden" name="redirectTo" value={safeRedirectTo} />
           <CardContent className="space-y-6">
             <div className="space-y-4">
               <h3 className="text-lg font-medium border-b pb-2">Personal Information</h3>

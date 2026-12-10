@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Geist } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { HolidayOverlay } from "@/components/seasonal/HolidayOverlay";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
@@ -28,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("antialiased", plusJakarta.variable, "font-sans", geist.variable)}>
       <body className="font-sans min-h-screen flex flex-col selection:bg-slate-900 selection:text-white">
+        <HolidayOverlay />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

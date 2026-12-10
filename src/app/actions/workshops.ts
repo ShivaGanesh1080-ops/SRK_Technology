@@ -68,7 +68,7 @@ export async function registerForWorkshop(formData: FormData) {
       publicUrl = publicUrlData.publicUrl;
     }
 
-    await prisma.$transaction(async (tx) => {
+    const createdReg = await prisma.$transaction(async (tx) => {
       const lockedWorkshop = await tx.$queryRaw<any[]>`
         SELECT id, status, "registrationDeadline", capacity
         FROM "Workshop"
@@ -90,7 +90,7 @@ export async function registerForWorkshop(formData: FormData) {
       }
 
       const currentCount = await tx.registration.count({
-        where: { workshopId: ws.id, status: { in: ['CONFIRMED', 'PENDING_REVIEW'] } }
+        where: { workshopId: ws.id, status: { in: ['CONFIRMED', 'PENDING_REVIEW', 'COMPLETED'] } }
       });
 
       if (currentCount >= ws.capacity) {
@@ -110,7 +110,7 @@ export async function registerForWorkshop(formData: FormData) {
         throw new Error('You have already applied or registered for this workshop.');
       }
 
-      await tx.registration.create({
+      return await tx.registration.create({
         data: {
           userId: dbUser.id,
           workshopId: ws.id,
@@ -128,17 +128,29 @@ export async function registerForWorkshop(formData: FormData) {
     // Send email immediately if it's a free workshop since they bypass manual admin review
     if (isFree) {
       const { sendApprovalEmail } = await import('@/lib/email');
-      const studentName = dbUser.studentProfile?.fullName || dbUser.email;
-      const host = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+      const studentName = certificateName || dbUser.studentProfile?.fullName || dbUser.email;
+      const host = process.env.NEXT_PUBLIC_SITE_URL || 'https://srktechnology.in';
       const demoUrl = `${host}/student/certificate/demo`;
       
       // Async email sending in the background
-      sendApprovalEmail(dbUser.email, studentName, initialWorkshop.title, demoUrl).catch(console.error);
+      sendApprovalEmail(dbUser.email, studentName, initialWorkshop.title, demoUrl, {
+        receiptNumber: `REC-${createdReg.id.slice(0, 8).toUpperCase()}`,
+        amountPaid: 'FREE (₹0.00)',
+        paymentMethod: 'Free Enrollment',
+        paidAt: new Date(createdReg.createdAt).toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }),
+        receiptUrl: `${host}/student/receipt/${createdReg.id}`,
+        dashboardUrl: `${host}/student`,
+      }).catch(console.error);
     }
 
     const workshopSlugQuery = await prisma.workshop.findUnique({ where: { id: workshopId }, select: { slug: true } });
 
     revalidatePath('/student')
+    revalidatePath('/admin/applications')
     if (workshopSlugQuery?.slug) {
       revalidatePath(`/workshops/${workshopSlugQuery.slug}`)
     }

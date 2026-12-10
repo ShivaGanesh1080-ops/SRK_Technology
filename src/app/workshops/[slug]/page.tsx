@@ -130,6 +130,7 @@ export default async function WorkshopDetailPage({ params }: { params: Promise<{
 
             <RegisterButton 
               workshopId={workshop.id} 
+              workshopSlug={workshop.slug}
               price={workshop.price}
               isFull={isFull} 
               isClosed={isClosed} 

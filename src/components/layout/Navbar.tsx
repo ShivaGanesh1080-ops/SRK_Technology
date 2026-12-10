@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/actions/auth";
 import { prisma } from "@/lib/prisma";
 import { MobileMenu } from "./MobileMenu";
+import { HolidayNavBadge } from "@/components/seasonal/HolidayBadge";
 
 
 export async function Navbar() {
@@ -26,6 +27,7 @@ export async function Navbar() {
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center space-x-2 group">
               <span className="text-2xl font-black tracking-tighter bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-indigo-600 group-hover:to-blue-600 transition-all duration-500">SRK</span>
+              <HolidayNavBadge />
             </Link>
           </div>
           

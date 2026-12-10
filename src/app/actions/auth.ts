@@ -4,17 +4,16 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from "@/lib/prisma"
-
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
 
-  // type-casting here for convenience
-  // you can use zod to validate the inputs
   const data = {
     email: formData.get('email') as string,
     password: formData.get('password') as string,
   }
+  const requestedRedirect = sanitizeRedirectPath(formData.get('redirectTo') as string | null, '')
 
   const { data: authData, error } = await supabase.auth.signInWithPassword(data)
 
@@ -22,7 +21,7 @@ export async function login(formData: FormData) {
     return { error: error.message }
   }
 
-  let redirectTo = '/student';
+  let redirectTo = requestedRedirect || '/student';
 
   if (authData.user) {
     const user = authData.user;
@@ -57,7 +56,7 @@ export async function login(formData: FormData) {
         if (data.password === 'password123' && (user.email === 'shivaganeshakku@gmail.com' || user.email === 'srktechnology3527@gmail.com')) {
           redirectTo = '/admin/force-password-change';
         } else {
-          redirectTo = '/admin';
+          redirectTo = requestedRedirect || '/admin';
         }
       }
     }
@@ -78,6 +77,7 @@ export async function register(formData: FormData) {
   const year = formData.get('year') as string
   const studentId = formData.get('studentId') as string
   const phone = formData.get('phone') as string
+  const requestedRedirect = sanitizeRedirectPath(formData.get('redirectTo') as string | null, '/student')
 
   // 1. Create Supabase Auth User
   const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -110,12 +110,11 @@ export async function register(formData: FormData) {
     })
   } catch (dbError) {
     console.error('Database Error:', dbError)
-    // If DB fails, we should ideally rollback Supabase Auth here in a production system.
     return { error: 'Failed to create profile. Please contact support.' }
   }
 
   revalidatePath('/', 'layout')
-  redirect('/student')
+  redirect(requestedRedirect)
 }
 
 export async function logout() {

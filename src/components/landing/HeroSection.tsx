@@ -9,6 +9,7 @@ import {
 } from "@/components/animations/MotionDev";
 import { TypewriterEffect } from "@/components/animations/TypewriterEffect";
 import { InteractiveCodeStudio } from "@/components/landing/InteractiveCodeStudio";
+import { HolidayHeroPill } from "@/components/seasonal/HolidayBadge";
 import { ArrowRight, Code2, Cpu, Globe, Rocket, Sparkles, Terminal, Zap } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,9 @@ export function HeroSection() {
 
       <ParallaxHero className="container relative mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl text-center z-10">
         
+        {/* Auto-expiring Holiday Theme Pill (Expires Jan 2) */}
+        <HolidayHeroPill />
+
         {/* Live Pill Badge with Pulse */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}

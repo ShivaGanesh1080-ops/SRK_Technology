@@ -14,13 +14,15 @@ declare global {
 }
 
 export default function RegisterButton({ 
-  workshopId, 
+  workshopId,
+  workshopSlug,
   price,
   isFull, 
   isClosed, 
   isLoggedIn
 }: { 
-  workshopId: string, 
+  workshopId: string,
+  workshopSlug?: string,
   price: number,
   isFull: boolean, 
   isClosed: boolean,
@@ -35,7 +37,8 @@ export default function RegisterButton({
 
   const handleApplyClick = () => {
     if (!isLoggedIn) {
-      router.push(`/login?redirectTo=/workshops/${workshopId}`)
+      const targetPath = workshopSlug ? `/workshops/${workshopSlug}` : `/workshops`
+      router.push(`/login?redirectTo=${encodeURIComponent(targetPath)}`)
       return
     }
     setShowForm(true)
@@ -70,12 +73,23 @@ export default function RegisterButton({
     setError(null);
 
     try {
-      // 1. Create order on the backend
-      const order = await createRazorpayOrder(workshopId);
+      // 1. Create order on the backend (with user/workshop notes for webhook fallback)
+      const order: any = await createRazorpayOrder(workshopId, certName);
+      if (order?.error) {
+        setError(order.error);
+        setLoading(false);
+        return;
+      }
+
+      if (typeof window === 'undefined' || !window.Razorpay) {
+        setError("Payment gateway is still loading. Please try again in a second.");
+        setLoading(false);
+        return;
+      }
 
       // 2. Setup Razorpay options
       const options = {
-        key: order.key_id, // Enter the Key ID generated from the Dashboard
+        key: order.key_id,
         amount: order.amount,
         currency: order.currency,
         name: "SRK TECHNOLOGY",
@@ -99,7 +113,11 @@ export default function RegisterButton({
             }
             
             setSuccess(true);
-            router.push('/student');
+            if (result.registrationId) {
+              router.push(`/student/receipt/${result.registrationId}`);
+            } else {
+              router.push('/student');
+            }
           } catch (err: any) {
             setError(err.message || "Payment verification failed");
             setLoading(false);

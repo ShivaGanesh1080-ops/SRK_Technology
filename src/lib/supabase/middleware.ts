@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { sanitizeRedirectPath } from '@/lib/redirect'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -39,14 +40,18 @@ export async function updateSession(request: NextRequest) {
     // Redirect unauthenticated users trying to access student routes to login
     const url = request.nextUrl.clone()
     url.pathname = '/login'
-    url.searchParams.set('redirectTo', request.nextUrl.pathname)
+    const fullPath = `${request.nextUrl.pathname}${request.nextUrl.search}`
+    url.searchParams.set('redirectTo', fullPath)
     return NextResponse.redirect(url)
   }
 
   if (isAuthRoute && user) {
-    // Redirect authenticated users away from auth routes to their dashboard
+    // Redirect authenticated users away from auth routes to their target or dashboard
+    const target = sanitizeRedirectPath(request.nextUrl.searchParams.get('redirectTo'), '/student')
     const url = request.nextUrl.clone()
-    url.pathname = '/student'
+    const [targetPathname, targetSearch] = target.split('?')
+    url.pathname = targetPathname
+    url.search = targetSearch ? `?${targetSearch}` : ''
     return NextResponse.redirect(url)
   }
 
